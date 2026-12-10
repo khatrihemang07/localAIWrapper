@@ -126,3 +126,20 @@ test("without structured_output the final line still carries result", () => {
   expect(d?.text).toBe("pong");
   expect(d?.final).toBe(true);
 });
+
+test("a result event with cache fields and total_cost_usd yields the new usage fields", () => {
+  const obj = {
+    type: "result", subtype: "success", is_error: false, result: "pong", total_cost_usd: 0.05,
+    usage: { input_tokens: 4, output_tokens: 2, cache_read_input_tokens: 900, cache_creation_input_tokens: 30 },
+  };
+  const d = createClaudeLineDecoder()(JSON.stringify(obj));
+  expect(d?.usage).toEqual({
+    promptTokens: 4, completionTokens: 2, totalTokens: 6, cacheReadTokens: 900, cacheWriteTokens: 30, costUsd: 0.05,
+  });
+});
+
+test("a result event without cache fields or cost yields none of the new keys", () => {
+  const obj = { type: "result", subtype: "success", is_error: false, result: "pong", usage: { input_tokens: 1, output_tokens: 1 } };
+  const d = createClaudeLineDecoder()(JSON.stringify(obj));
+  expect(Object.keys(d!.usage!).sort()).toEqual(["completionTokens", "promptTokens", "totalTokens"]);
+});

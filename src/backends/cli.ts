@@ -11,13 +11,19 @@ import type { DecodedLine, TurnOutcome, TurnRun, Usage } from "./index.ts";
  * Maps the usage object both CLIs report (`input_tokens` / `output_tokens`)
  * onto this server's Usage shape. Undefined when the CLI reported no usage.
  */
-export function toUsage(raw: any): Usage | undefined {
+export function toUsage(raw: any, costUsd?: unknown): Usage | undefined {
   if (!raw) return undefined;
-  return {
+  const usage: Usage = {
     promptTokens: raw.input_tokens,
     completionTokens: raw.output_tokens,
     totalTokens: (raw.input_tokens ?? 0) + (raw.output_tokens ?? 0),
   };
+  // Additive extras: set only when reported, so absent keys stay absent.
+  // prompt_tokens keeps meaning "uncached input"; cache reads/writes are separate.
+  if (typeof raw.cache_read_input_tokens === "number") usage.cacheReadTokens = raw.cache_read_input_tokens;
+  if (typeof raw.cache_creation_input_tokens === "number") usage.cacheWriteTokens = raw.cache_creation_input_tokens;
+  if (typeof costUsd === "number") usage.costUsd = costUsd;
+  return usage;
 }
 
 /**

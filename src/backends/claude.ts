@@ -85,7 +85,7 @@ function decodeEvent(obj: any, state: StreamState): DecodedLine | null {
   }
 
   if (obj?.type === "result") {
-    const usage = toUsage(obj.usage);
+    const usage = toUsage(obj.usage, obj.total_cost_usd);
 
     // `is_error` and `terminal_reason` are the reliable failure signals:
     // `subtype` has been observed to still read "success" on API-level

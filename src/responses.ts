@@ -27,6 +27,10 @@ function usageChunkPayload(usage: Usage) {
     prompt_tokens: usage.promptTokens ?? 0,
     completion_tokens: usage.completionTokens ?? 0,
     total_tokens: usage.totalTokens ?? 0,
+    // Additive extras, present only when the Backend reported them.
+    ...(usage.cacheReadTokens !== undefined && { cache_read_tokens: usage.cacheReadTokens }),
+    ...(usage.cacheWriteTokens !== undefined && { cache_write_tokens: usage.cacheWriteTokens }),
+    ...(usage.costUsd !== undefined && { cost_usd: usage.costUsd }),
   };
 }
 

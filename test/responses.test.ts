@@ -95,3 +95,37 @@ test("streaming: deltas followed by a final line with no text still deliver the 
   const content = await streamedContent(streamResponse(run, ctx, () => {}));
   expect(content).toBe("Hello");
 });
+
+// ---- cache/cost usage fields are additive and only present when known --------
+
+const richUsage = { promptTokens: 4, completionTokens: 2, totalTokens: 6, cacheReadTokens: 900, cacheWriteTokens: 30, costUsd: 0.05 };
+const richJson = { prompt_tokens: 4, completion_tokens: 2, total_tokens: 6, cache_read_tokens: 900, cache_write_tokens: 30, cost_usd: 0.05 };
+const plainJson = { prompt_tokens: 1, completion_tokens: 1, total_tokens: 2 };
+
+async function streamedUsage(res: Response) {
+  const raw = await res.text();
+  const chunks = raw.split("\n\n").filter((b) => b.startsWith("data:")).map((b) => b.slice(5).trim()).filter((p) => p !== "[DONE]").map((p) => JSON.parse(p));
+  return chunks.find((c) => c.usage)?.usage;
+}
+
+test("buffered: cache and cost fields are included when present", async () => {
+  const { run } = fakeRun([{ text: "hi", final: true, usage: richUsage }]);
+  const body = (await (await bufferedResponse(run, ctx)).json()) as { usage: unknown };
+  expect(body.usage).toEqual(richJson);
+});
+
+test("buffered: the new keys are omitted when absent", async () => {
+  const { run } = fakeRun([{ text: "hi", final: true, usage: { promptTokens: 1, completionTokens: 1, totalTokens: 2 } }]);
+  const body = (await (await bufferedResponse(run, ctx)).json()) as { usage: unknown };
+  expect(body.usage).toEqual(plainJson);
+});
+
+test("streaming: the trailing usage chunk includes cache and cost fields when present", async () => {
+  const { run } = fakeRun([{ text: "hi", final: true, usage: richUsage }]);
+  expect(await streamedUsage(streamResponse(run, ctx, () => {}))).toEqual(richJson);
+});
+
+test("streaming: the trailing usage chunk omits the new keys when absent", async () => {
+  const { run } = fakeRun([{ text: "hi", final: true, usage: { promptTokens: 1, completionTokens: 1, totalTokens: 2 } }]);
+  expect(await streamedUsage(streamResponse(run, ctx, () => {}))).toEqual(plainJson);
+});
