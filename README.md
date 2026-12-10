@@ -349,6 +349,8 @@ Output:
 
 Which codex Models you can use depends on your ChatGPT plan; if one is rejected, the 502 error carries codex's message (see [Errors](#errors)). `usage` is whatever the CLI reports and is not comparable between Backends.
 
+For claude, `usage` may also carry the additive keys `cache_read_tokens`, `cache_write_tokens` and `cost_usd` (from the CLI's `cache_read_input_tokens`, `cache_creation_input_tokens` and `total_cost_usd`). They appear only when the CLI reported them, in both buffered and streamed (trailing usage chunk) responses. `prompt_tokens` still means uncached input only, so the full prompt size is `prompt_tokens + cache_read_tokens + cache_write_tokens`.
+
 ### 7. Using commandcode
 
 commandcode Models are looked up live, so the name is `commandcode/` plus a catalog id (or its short name). Find the exact name first:

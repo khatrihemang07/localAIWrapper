@@ -16,6 +16,12 @@ export type Usage = {
   promptTokens?: number;
   completionTokens?: number;
   totalTokens?: number;
+  /** Prompt tokens served from the provider's cache (claude: cache_read_input_tokens). */
+  cacheReadTokens?: number;
+  /** Prompt tokens written to the provider's cache (claude: cache_creation_input_tokens). */
+  cacheWriteTokens?: number;
+  /** Cost of the Turn in USD as reported by the CLI (claude: total_cost_usd). */
+  costUsd?: number;
 };
 
 export type DecodedLine = {

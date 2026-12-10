@@ -9,3 +9,5 @@ We emit that trailing usage chunk unconditionally, on every streamed Turn, regar
 **Against**: a strict client that parses `choices` under the assumption it always has exactly one element could stumble on the empty-`choices` usage chunk if it doesn't already handle that shape from real OpenAI streams with `include_usage` enabled. This is the standard shape a spec-following client is expected to handle regardless, so we accept the (small) risk.
 
 We may add real `stream_options.include_usage` handling later if a client needs to *suppress* the chunk, but until then, always-on is simpler and safer to have wrong.
+
+**Addendum**: the usage object (buffered and streamed) may also carry `cache_read_tokens`, `cache_write_tokens` and `cost_usd` when the Backend reports them (claude). These are additive and omitted when unknown; `prompt_tokens`/`completion_tokens`/`total_tokens` are unchanged.
